@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Streaming Expo-Epet · Expo Técnica 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#070707; --panel:#111010; --edge:#2b2414; --text:#EFE9DA; --muted:#ABA392; --gold:#E8C45E; --rec:#E0352B;
+  --chrome:linear-gradient(115deg,#7d5d14 0%,#f4dc86 18%,#fff8d8 32%,#c99a2c 50%,#7a5a14 66%,#f0d070 82%,#b88a24 100%);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 3.6rem);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--text);font:400 1.0625rem/1.65 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Syne,Manrope,system-ui,sans-serif;margin:0;line-height:1.05}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.chrome{background:var(--chrome);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.wrap{max-width:70rem;margin:0 auto;padding:0 1.25rem}
+#bar{position:fixed;top:0;left:0;right:0;height:3px;background:var(--chrome);transform-origin:0 50%;transform:scaleX(0);z-index:20}
+/* navegación */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(7,7,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
+nav .wrap{display:flex;gap:1.4rem;overflow-x:auto;padding-top:.85rem;padding-bottom:.85rem;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding-bottom:.2rem;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:var(--gold);border-color:var(--gold)}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:4.5rem 0 5rem;background:radial-gradient(60rem 30rem at 85% 10%,#2a1f06 0%,transparent 60%),var(--black)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:3rem;grid-template-columns:1.1fr .9fr;align-items:center}
+.onair{display:inline-flex;align-items:center;gap:.6rem;background:var(--rec);color:#fff;font-weight:600;padding:.3rem .95rem;border-radius:.3rem;font-size:.95rem}
+.onair i{width:.65rem;height:.65rem;border-radius:50%;background:#fff;animation:blink 1.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.2}}
+.hero h1{font-size:clamp(3rem,9vw,6.6rem);font-weight:800;letter-spacing:-.035em;margin:1.3rem 0 1.1rem;animation:shine 3.2s ease-out 1 both}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.hero .sub{font-size:1.25rem;max-width:34rem;color:#CFC8B8;margin:0 0 2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-block;text-decoration:none;font-weight:600;padding:.85rem 1.5rem;border-radius:.4rem;border:1px solid var(--gold);color:var(--gold);transition:background .2s,color .2s}
+.btn:hover{background:rgba(232,196,94,.12)}
+.btn.solid{background:var(--chrome);color:#1a1405;border-color:transparent}
+.btn.solid:hover{filter:brightness(1.08);background:var(--chrome)}
+/* visor */
+.vf{position:relative;border-radius:.4rem;padding:.6rem;background:var(--chrome);box-shadow:0 0 60px rgba(232,196,94,.18)}
+.vf .in{position:relative;border-radius:.2rem;overflow:hidden;background:#000}
+.vf img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.vf .hud{position:absolute;left:0;right:0;padding:.7rem .9rem;display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.vf .top{top:0;background:linear-gradient(#000a,transparent)}
+.vf .bot{bottom:0;background:linear-gradient(transparent,#000b)}
+.vf .rec{display:flex;align-items:center;gap:.45rem}
+.vf .rec i{width:.7rem;height:.7rem;border-radius:50%;background:var(--rec);animation:blink 1.4s steps(2,jump-none) infinite}
+.vf .corner{position:absolute;width:1.6rem;height:1.6rem;border:2px solid #fff;opacity:.85}
+.vf .c1{top:2.6rem;left:.8rem;border-right:0;border-bottom:0}.vf .c2{top:2.6rem;right:.8rem;border-left:0;border-bottom:0}
+.vf .c3{bottom:2.6rem;left:.8rem;border-right:0;border-top:0}.vf .c4{bottom:2.6rem;right:.8rem;border-left:0;border-top:0}
+/* secciones */
+section{position:relative;padding:4.5rem 0}
+section+section::before{content:"";position:absolute;top:0;left:50%;width:min(70rem,calc(100% - 2.5rem));height:1px;transform:translateX(-50%);background:var(--chrome);opacity:.55}
+h2{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.025em;margin-bottom:1.6rem;padding-bottom:.15em}
+h3{font-size:1.25rem;font-weight:800;margin-bottom:.55rem;color:#fff}
+.prose{max-width:46rem}.prose p{margin:0 0 1.1rem}
+.grid{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.card{--mx:50%;--my:0%;position:relative;border:1px solid transparent;border-radius:.6rem;padding:1.4rem;background:radial-gradient(18rem circle at var(--mx) var(--my),rgba(232,196,94,.16),transparent 60%) padding-box,linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#6f5214,#f4dc86 40%,#3a2d0c 70%,#b88a24) border-box}
+.card p{margin:0;color:var(--muted)}
+.solution{max-width:46rem;margin-top:1.5rem;padding:1.4rem 1.6rem;border-left:5px solid transparent;border-image:var(--chrome) 1;background:var(--panel)}
+.solution p{margin:0}
+ul.plain,ol.obj{max-width:46rem;padding-left:1.3rem}
+ul.plain li,ol.obj li{margin-bottom:.85rem}
+ul.plain li::marker,ol.obj li::marker{color:var(--gold)}
+.general{max-width:46rem;margin-bottom:2rem;padding:1.5rem 1.7rem;background:var(--chrome);color:#1a1405;border-radius:.5rem}
+.general h3{color:#1a1405}.general p{margin:0;font-weight:600}
+/* señal */
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));counter-reset:s}
+.flow li{counter-increment:s;position:relative;padding:1.3rem;border:1px solid var(--edge);border-radius:.6rem;background:var(--panel)}
+.flow li::before{content:counter(s);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--chrome);color:#1a1405;font-weight:800;margin-bottom:.8rem}
+.flow li p{margin:0;color:var(--muted);font-size:.98rem}
+/* galería */
+.gal{column-count:3;column-gap:1rem}
+.shot{display:block;width:100%;margin:0 0 1rem;padding:.35rem;border:0;border-radius:.45rem;cursor:zoom-in;break-inside:avoid;background:var(--chrome);text-align:left;color:inherit;font:inherit}
+.shot img{display:block;width:100%;height:auto;border-radius:.25rem;transition:filter .25s}
+.shot:hover img{filter:brightness(1.1) contrast(1.05)}
+.shot span{display:block;padding:.6rem .35rem .3rem;color:#1a1405;font-weight:600;font-size:.92rem;line-height:1.35}
+dialog{border:0;padding:0;background:transparent;max-width:min(92vw,70rem);width:100%;color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.92)}
+.lb{padding:.5rem;background:var(--chrome);border-radius:.5rem}
+.lb img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:.3rem;background:#000}
+.lb p{margin:.6rem .4rem .2rem;color:#1a1405;font-weight:600}
+.lbtn{position:fixed;top:50%;transform:translateY(-50%);width:3rem;height:3rem;border-radius:50%;border:1px solid var(--gold);background:#000c;color:var(--gold);font-size:1.4rem;cursor:pointer}
+.lbtn.p{left:.8rem}.lbtn.n{right:.8rem}.lbtn.x{top:calc(1rem + env(safe-area-inset-top,0px));right:.8rem;transform:none}
+/* equipo */
+.team{display:grid;gap:1rem;grid-template-columns:repeat(3,1fr)}
+.fb{text-align:center;margin-top:2rem}
+.team .card{text-align:center}
+.avatar{display:grid;place-items:center;width:4.2rem;height:4.2rem;border-radius:50%;margin:0 auto .9rem;background:var(--chrome);color:#1a1405;font:800 1.25rem Syne,Manrope,sans-serif}
+.team strong{display:block;color:#fff}
+.team .card p{margin-top:.6rem;font-size:.92rem;line-height:1.5}
+/* efecto de fotos (marco cromado, gris que pasa a color, zoom y destello) */
+.pic{display:block;position:relative;overflow:hidden;font-style:normal}
+.pf{position:relative;overflow:hidden;margin:0 auto .9rem;padding:3px;width:100%;max-width:11rem;aspect-ratio:3/4;background:var(--chrome);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.pf img{display:block;width:100%;height:100%;object-fit:cover}
+.shot img,.pf img{filter:grayscale(.45) contrast(1.05);transform:scale(1.001);transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .6s ease}
+.shot:hover img,.pf:hover img{transform:scale(1.07);filter:none}
+.pic::after,.pf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,242,184,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .9s ease}
+.pf::after{inset:3px}
+.shot:hover .pic::after,.pf:hover::after{transform:translateX(120%)}
+@media (prefers-reduced-motion:reduce){.shot img,.pf img,.pic::after,.pf::after{transition:none!important}}
+footer{padding:2.5rem 0;border-top:1px solid var(--edge);color:var(--muted);font-size:.95rem}
+@media (max-width:60rem){.hero .wrap{grid-template-columns:1fr}.gal{column-count:2}}
+@media (max-width:36rem){.team{grid-template-columns:repeat(2,1fr)}.gal{column-count:1}.hero{padding-top:3rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="Secciones"><div class="wrap">
+  <a href="#introduccion">Introducción</a><a href="#problema">Problema</a><a href="#herramientas">Herramientas</a><a href="#objetivos">Objetivos</a><a href="#publico">Público</a><a href="#senal">Recorrido</a><a href="#estudio">Estudio</a><a href="#equipo">Equipo</a>
+</div></nav>
+
+<header class="hero">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="onair"><i></i>Transmisión en vivo</span>
+      <h1 class="chrome">Streaming Expo-Epet</h1>
+      <p class="sub">Toda la Expo Técnica 2026, turno tarde y turno noche, desde donde estés.</p>
+      <div class="cta"><a class="btn solid" href="#introduccion">Conocer el proyecto</a><a class="btn" href="#estudio">Ver el estudio</a></div>
+    </div>
+    <div class="vf" role="img" aria-label="Estudio de grabación con trípodes y cámara frente al fondo verde">
+      <div class="in">
+        <img id="hero-img" alt="">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="hud top"><span class="rec"><i></i>REC</span><span id="tc">00:00:00</span></div>
+        <div class="hud bot"><span>Estudio Expo-Epet</span><span>Expo Técnica 2026</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="introduccion"><div class="wrap">
+  <h2 class="chrome">1. Introducción</h2>
+  <div class="prose">
+    <p>El presente proyecto integrador surge en el marco de la Expo Técnica 2026, desarrollada por los estudiantes del 6.º año de la Orientación en Informática. La iniciativa contempla la integración, configuración e implementación de un servicio de transmisión en vivo (streaming) y producción en diferido denominado Streaming Expo-Epet.</p>
+    <p>A través de un enfoque transversal que reúne capacidades adquiridas en diversas materias del área técnica (redes, sistemas operativos, diseño multimedia y hardware), el equipo aborda la necesidad de extender el alcance del evento institucional más allá del espacio físico del establecimiento.</p>
+  </div>
+</div></section>
+
+<section id="problema"><div class="wrap">
+  <h2 class="chrome">2. Planteamiento del problema o necesidad</h2>
+  <div class="grid">
+    <div class="card"><h3>¿Qué problema se detectó?</h3><p>Incapacidad de muchas personas pertenecientes o vinculadas a la comunidad educativa para asistir presencialmente a la Expo Técnica.</p></div>
+    <div class="card"><h3>¿A quién afecta?</h3><p>Familiares, tutores, exalumnos, estudiantes de otras instituciones y público en general que no pueden trasladarse al recinto escolar durante el horario de exhibición.</p></div>
+    <div class="card"><h3>¿Por qué es necesario resolverlo?</h3><p>Para democratizar la visibilización de los proyectos elaborados por los estudiantes, garantizando un acceso remoto, inclusivo e inmediato a las actividades del evento.</p></div>
+  </div>
+  <div class="solution"><h3>Solución propuesta</h3><p>Implementar un servicio de streaming audiovisual en directo, enriquecido con entrevistas en vivo a los participantes y visitantes.</p></div>
+</div></section>
+
+<section id="herramientas"><div class="wrap">
+  <h2 class="chrome">3. Justificación del uso de herramientas preexistentes</h2>
+  <div class="prose"><p>El proyecto adopta como premisa la integración y configuración optimizada de plataformas informáticas consolidadas en el mercado (software y hardware existente) en lugar del desarrollo de software a medida. Esta decisión metodológica se justifica por:</p></div>
+  <ul class="plain">
+    <li><strong>Eficiencia operativa y técnica:</strong> garantiza mayor estabilidad y un despliegue rápido minimizando margen de error crítico en vivo.</li>
+    <li><strong>Optimización de recursos:</strong> evita costos elevados en desarrollo y licenciamiento, aprovechando las herramientas a disposición de la orientación técnica.</li>
+    <li><strong>Alineación curricular:</strong> evalúa la capacidad técnica del equipo para articular, configurar e interconectar sistemas complejos.</li>
+  </ul>
+</div></section>
+
+<section id="objetivos"><div class="wrap">
+  <h2 class="chrome">4. Objetivos generales y específicos</h2>
+  <div class="general"><h3>Objetivo general</h3><p>Configurar, integrar y operar de forma estable una transmisión en vivo y diferido de la Expo Técnica 2026 mediante la utilización de herramientas tecnológicas preexistentes.</p></div>
+  <h3>Objetivos específicos</h3>
+  <ol class="obj">
+    <li>Seleccionar e interconectar el hardware audiovisual y de red adecuado.</li>
+    <li>Configurar la plataforma de transmisión y la producción en vivo (conmutación de cámaras y audio).</li>
+    <li>Realizar coberturas de piso mediante entrevistas estructuradas a niños, jóvenes, adultos y docentes.</li>
+    <li>Desarrollar la identidad gráfica y las estrategias de difusión de la transmisión mediante redes sociales.</li>
+  </ol>
+</div></section>
+
+<section id="publico"><div class="wrap">
+  <h2 class="chrome">5. Público destinatario</h2>
+  <div class="prose"><p>El servicio está orientado a:</p></div>
+  <div class="grid">
+    <div class="card"><h3>Comunidad educativa local</h3><p>Estudiantes, docentes y directivos de la institución.</p></div>
+    <div class="card"><h3>Entorno familiar</h3><p>Padres, tutores y familiares de los expositores.</p></div>
+    <div class="card"><h3>Futuros aspirantes</h3><p>Niños y adolescentes interesados en ingresar a la institución en el futuro.</p></div>
+    <div class="card"><h3>Público general e instituciones invitadas</h3><p>Visitantes y miembros de la comunidad interesados en proyectos tecnológicos.</p></div>
+  </div>
+</div></section>
+
+<section id="senal"><div class="wrap">
+  <h2 class="chrome">Del estudio a tu pantalla</h2>
+  <ol class="flow">
+    <li><h3>Captura</h3><p>Cámaras y audio registran los proyectos y las entrevistas en el piso de la expo.</p></li>
+    <li><h3>Producción en vivo</h3><p>Conmutación de cámaras y mezcla de audio desde el estudio.</p></li>
+    <li><h3>Transmisión</h3><p>La plataforma de streaming emite en directo y guarda el diferido.</p></li>
+    <li><h3>Público</h3><p>Familias, exalumnos y visitantes ven la expo desde cualquier lugar.</p></li>
+  </ol>
+</div></section>
+
+<section id="estudio"><div class="wrap">
+  <h2 class="chrome">Así armamos el estudio</h2>
+  <div class="gal">
+    <button class="shot" type="button" data-i="0"><i class="pic"><img src="WhatsApp_Image_2026-10-26_at_8_54_42_AM__1_.jpeg" alt="Trípodes y cámara sobre pupitres frente al fondo verde" loading="lazy"></i><span>Trípodes y cámara listos frente al fondo verde.</span></button>
+    <button class="shot" type="button" data-i="1"><i class="pic"><img src="WhatsApp_Image_2026-10-26_at_8_54_42_AM.jpeg" alt="Integrante ajustando un trípode junto a una luz softbox" loading="lazy"></i><span>Ajuste del trípode con la luz softbox encendida a un costado.</span></button>
+    <button class="shot" type="button" data-i="2"><i class="pic"><img src="WhatsApp_Image_2026-10-26_at_8_54_43_AM.jpeg" alt="Dos trípodes con cámara sobre los pupitres del estudio" loading="lazy"></i><span>Posicionamiento de los trípodes en el estudio.</span></button>
+    <button class="shot" type="button" data-i="3"><i class="pic"><img src="WhatsApp_Image_2026-10-26_at_8_54_45_AM.jpeg" alt="Integrante conectando la computadora de producción" loading="lazy"></i><span>Conexión de la computadora de producción.</span></button>
+    <button class="shot" type="button" data-i="4"><i class="pic"><img src="WhatsApp_Image_2026-10-26_at_8_54_44_AM.jpeg" alt="Cámara Nikon Coolpix P530 sostenida en la mano" loading="lazy"></i><span>Cámara Nikon Coolpix P530 lista para grabar.</span></button>
+    <button class="shot" type="button" data-i="5"><i class="pic"><img src="WhatsApp_Image_2026-10-26_at_8_54_44_AM__1_.jpeg" alt="Integrante revisando el cableado del equipo" loading="lazy"></i><span>Revisión del cableado y puesta a punto del equipo.</span></button>
+  </div>
+</div></section>
+
+<section id="equipo"><div class="wrap">
+  <h2 class="chrome">Integrantes</h2>
+  <div class="team">
+    <div class="card"><figure class="pf"><img src="WhatsApp_Image_2026-10-26_at_3_33_20_PM.jpeg" alt="Foto de Benítez Emanuel" loading="lazy" style="object-position:48% 45%"></figure><strong>Benítez Emanuel</strong><p>Camarógrafo, Tecnico de Sonido y Operador de transmision</p></div>
+    <div class="card"><figure class="pf"><img src="WhatsApp_Image_2026-10-26_at_2_54_05_PM.jpeg" alt="Foto de Benítez Silvio" loading="lazy" style="object-position:35% 25%"></figure><strong>Benítez Silvio</strong><p>Productor general, Conductor, Operador de transmision y marketing</p></div>
+    <div class="card"><figure class="pf"><img src="WhatsApp_Image_2026-10-26_at_2_56_18_PM.jpeg" alt="Foto de López Violeta" loading="lazy" style="object-position:55% 30%"></figure><strong>López Violeta</strong><p>Productor general, Conductor, Entrevistadora de campo, Editora y Fotógrafa</p></div>
+    <div class="card"><figure class="pf"><img src="WhatsApp_Image_2026-10-26_at_3_09_42_PM.jpeg" alt="Foto de Daiara Villalba" loading="lazy" style="object-position:50% 38%"></figure><strong>Daiara Villalba</strong><p>Tecnica de sonido, Editora y Marketing</p></div>
+    <div class="card"><figure class="pf"><img src="WhatsApp_Image_2026-10-26_at_3_02_31_PM.jpeg" alt="Foto de Yino Kruger" loading="lazy" style="object-position:30% 30%"></figure><strong>Yino Kruger</strong><p>Conductor</p></div>
+    <div class="card"><figure class="pf"><img src="WhatsApp_Image_2026-10-26_at_3_11_59_PM.jpeg" alt="Foto de Miguel Garkbart" loading="lazy" style="object-position:50% 72%"></figure><strong>Miguel Garkbart</strong><p>Camarógrafo y Fotógrafo</p></div>
+  </div>
+  <p class="fb"><a class="btn solid" href="#" target="_blank" rel="noopener">FACEBOOK DE LA EPET N°7</a></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">Streaming Expo-Epet · Proyecto integrador, Expo Técnica 2026 · 6.º año, Orientación en Informática</div></footer>
+
+<dialog id="lb" aria-label="Foto ampliada">
+  <div class="lb"><img id="lbi" alt=""><p id="lbc"></p></div>
+  <button class="lbtn x" id="lx" aria-label="Cerrar">✕</button>
+  <button class="lbtn p" id="lp" aria-label="Foto anterior">‹</button>
+  <button class="lbtn n" id="ln" aria-label="Foto siguiente">›</button>
+</dialog>
+
+<script>
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// progreso de lectura
+const bar=$('#bar');
+addEventListener('scroll',()=>{const h=document.documentElement;bar.style.transform='scaleX('+((h.scrollTop/(h.scrollHeight-h.clientHeight))||0)+')'},{passive:true});
+// visor: foto y timecode en vivo
+$('#hero-img').src=$('.shot img').src;
+const tc=$('#tc'),tick=()=>{tc.textContent=new Date().toLocaleTimeString('es-AR',{hour12:false})};tick();setInterval(tick,1000);
+// brillo dorado que sigue el cursor
+$$('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+// enlace activo en la navegación
+const links=$$('nav a'),io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+$$('main section').forEach(s=>io.observe(s));
+// galería ampliada
+const shots=$$('.shot'),lb=$('#lb');let cur=0;
+const show=i=>{cur=(i+shots.length)%shots.length;const s=shots[cur];$('#lbi').src=$('img',s).src;$('#lbi').alt=$('img',s).alt;$('#lbc').textContent=$('span',s).textContent};
+shots.forEach((s,i)=>s.addEventListener('click',()=>{show(i);lb.showModal()}));
+$('#lx').onclick=()=>lb.close();$('#lp').onclick=()=>show(cur-1);$('#ln').onclick=()=>show(cur+1);
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+// polvo dorado
+const cv=$('#fx'),cx=cv.getContext('2d');let W,H,P=[];
+const size=()=>{W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;P=Array.from({length:Math.min(70,W/16|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.4,v:Math.random()*.3+.08,a:Math.random()*.55+.15}))};
+const draw=()=>{cx.clearRect(0,0,W,H);for(const p of P){if(!reduce){p.y-=p.v;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle='rgba(240,205,100,'+p.a+')';cx.fill()}if(!reduce)requestAnimationFrame(draw)};
+size();draw();addEventListener('resize',()=>{size();if(reduce)draw()});
+</script>
+</body>
+</html>
